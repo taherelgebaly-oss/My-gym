@@ -1944,12 +1944,21 @@
       window.addEventListener('load', async () => {
         try {
           const hadController = Boolean(navigator.serviceWorker.controller);
-          const reg = await navigator.serviceWorker.register('./sw.js');
-          if (navigator.serviceWorker.controller) {
+          let refreshing = false;
+
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!hadController || refreshing) return;
+            refreshing = true;
+            window.location.reload();
+          });
+
+          const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+          if (hadController) {
             markOfflineReady(false);
           }
           await navigator.serviceWorker.ready;
           markOfflineReady(!hadController);
+
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;
             if (!newWorker) return;
@@ -1959,6 +1968,10 @@
               }
             });
           });
+
+          if (navigator.onLine) {
+            reg.update().catch(() => {});
+          }
         } catch {
           // Service worker registration unavailable
         }

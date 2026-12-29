@@ -3,7 +3,7 @@
   "short_name": "My Gym",
   "description": "تطبيق تتبع التمارين والأوزان ومؤقتات الجلسة والراحة يعمل بالكامل بدون إنترنت",
   "id": "./",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

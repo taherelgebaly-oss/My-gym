@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-gym-v2';
+const CACHE_NAME = 'my-gym-v3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -38,6 +38,56 @@ self.addEventListener('message', (event) => {
   }
 });
 
+async function networkFirst(request, fallbackUrl) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) {
+      cache.put(request, response.clone());
+      if (fallbackUrl) {
+        cache.put(fallbackUrl, response.clone());
+      }
+      return response;
+    }
+    throw new Error(`HTTP ${response ? response.status : 'unknown'}`);
+  } catch {
+    const cached =
+      (await cache.match(request, { ignoreSearch: true })) ||
+      (fallbackUrl ? await cache.match(fallbackUrl, { ignoreSearch: true }) : null) ||
+      (await cache.match('./index.html', { ignoreSearch: true })) ||
+      (await cache.match('./', { ignoreSearch: true }));
+
+    if (cached) return cached;
+    return new Response('Offline', {
+      status: 503,
+      statusText: 'Offline',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }
+}
+
+async function cacheFirstWithRefresh(request, event) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
+
+  const refreshPromise = fetch(request)
+    .then((response) => {
+      if (response && response.ok) {
+        cache.put(request, response.clone());
+      }
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    event.waitUntil(refreshPromise);
+    return cached;
+  }
+
+  const networkResponse = await refreshPromise;
+  return networkResponse || Response.error();
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -45,56 +95,22 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: serve cached app shell immediately, refresh in background
-  if (request.mode === 'navigate') {
+  const accept = request.headers.get('accept') || '';
+  const isHtmlRequest =
+    request.mode === 'navigate' ||
+    accept.includes('text/html') ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('/index.html');
+  const isManifest = url.pathname.endsWith('/manifest.json');
+
+  // Network-first for HTML pages and manifest to prevent stale/blank screens after updates
+  if (isHtmlRequest || isManifest) {
     event.respondWith(
-      caches.open(CACHE_NAME).then(async (cache) => {
-        const cached =
-          (await cache.match('./index.html')) ||
-          (await cache.match('./')) ||
-          (await cache.match(request, { ignoreSearch: true }));
-
-        const networkPromise = fetch(request)
-          .then((response) => {
-            if (response && response.ok) {
-              cache.put('./index.html', response.clone());
-            }
-            return response;
-          })
-          .catch(() => null);
-
-        if (cached) {
-          event.waitUntil(networkPromise);
-          return cached;
-        }
-
-        const networkResponse = await networkPromise;
-        return networkResponse || new Response('Offline', { status: 503, statusText: 'Offline' });
-      })
+      networkFirst(request, isHtmlRequest ? './index.html' : './manifest.json')
     );
     return;
   }
 
-  // Static assets: cache-first with background revalidation
-  event.respondWith(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      const cached = await cache.match(request, { ignoreSearch: true });
-      const networkPromise = fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            cache.put(request, response.clone());
-          }
-          return response;
-        })
-        .catch(() => null);
-
-      if (cached) {
-        event.waitUntil(networkPromise);
-        return cached;
-      }
-
-      const networkResponse = await networkPromise;
-      return networkResponse || Response.error();
-    })
-  );
+  // Cache-first with background refresh for static assets (icons, etc.)
+  event.respondWith(cacheFirstWithRefresh(request, event));
 });
