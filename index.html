@@ -1166,7 +1166,15 @@
     }, 500);
 
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) updateTimerDisplays();
+      if (document.hidden) {
+        stopTimersOnExit({ notify: false });
+      } else {
+        updateTimerDisplays();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      stopTimersOnExit({ notify: false });
     });
 
     function getActiveCategory() {
@@ -1326,8 +1334,69 @@
       `;
     }
 
+    function saveWorkoutSession(duration) {
+      const cat = getActiveCategory();
+      if (!cat) return false;
+
+      const startTime = state.timers.workout.sessionStartTime;
+      const { date, time } = nowDateParts();
+
+      cat.lastDuration = duration;
+      cat.lastDate = date;
+      cat.lastTime = time;
+
+      state.logs.unshift({
+        id: String(Date.now()),
+        categoryName: cat.name,
+        date,
+        startTime: startTime || time,
+        endTime: time,
+        workoutDuration: duration,
+        restStartedAt: time,
+        exercises: cat.exercises.map(ex => ({
+          name: ex.name,
+          weight: Number(ex.weight || 0),
+          sets: Number(ex.sets || 0),
+          reps: Number(ex.reps || 0),
+          plate: Number(ex.plate || 0)
+        }))
+      });
+
+      return true;
+    }
+
+    function stopTimersOnExit({ notify = true } = {}) {
+      const wasWorkoutRunning = Boolean(state.timers.workout.running);
+      const wasRestRunning = Boolean(state.timers.rest.running);
+      if (!wasWorkoutRunning && !wasRestRunning) return false;
+
+      let savedSession = false;
+      if (wasWorkoutRunning) {
+        const workoutDuration = getTimerSeconds('workout');
+        if (workoutDuration > 0 && getActiveCategory()) {
+          savedSession = saveWorkoutSession(workoutDuration);
+        }
+        state.timers.workout = { elapsed: 0, running: false, startedAt: null, sessionStartTime: null };
+      }
+
+      if (wasRestRunning) {
+        const restDuration = getTimerSeconds('rest');
+        state.timers.rest = { elapsed: restDuration, running: false, startedAt: null };
+      }
+
+      saveState();
+      render();
+      updateTimerDisplays();
+
+      if (notify) {
+        showToast(savedSession ? 'تم إيقاف العدادات وحفظ الجلسة' : 'تم إيقاف العدادات');
+      }
+      return true;
+    }
+
     function goHome() {
       haptic(8);
+      stopTimersOnExit({ notify: true });
       state.activeCategoryId = null;
       saveState();
       render();
@@ -1380,29 +1449,7 @@
       haptic(18);
 
       const duration = getTimerSeconds('workout');
-      const startTime = state.timers.workout.sessionStartTime;
-      const { date, time } = nowDateParts();
-
-      cat.lastDuration = duration;
-      cat.lastDate = date;
-      cat.lastTime = time;
-
-      state.logs.unshift({
-        id: String(Date.now()),
-        categoryName: cat.name,
-        date,
-        startTime: startTime || time,
-        endTime: time,
-        workoutDuration: duration,
-        restStartedAt: time,
-        exercises: cat.exercises.map(ex => ({
-          name: ex.name,
-          weight: Number(ex.weight || 0),
-          sets: Number(ex.sets || 0),
-          reps: Number(ex.reps || 0),
-          plate: Number(ex.plate || 0)
-        }))
-      });
+      saveWorkoutSession(duration);
 
       // Reset workout timer and start fresh rest timer
       state.timers.workout = { elapsed: 0, running: false, startedAt: null, sessionStartTime: null };
@@ -1568,6 +1615,7 @@
     }
 
     function openSettings() {
+      stopTimersOnExit({ notify: true });
       const offlineHtml = offlineReady
         ? `<div class="offline-banner"><span>✓ التطبيق محفوظ ويعمل بالكامل بدون إنترنت</span><span>أوفلاين</span></div>`
         : `<div class="offline-banner pending"><span>⏳ جاري تجهيز ملفات العمل بدون إنترنت...</span><span>تحديث</span></div>`;
@@ -1867,6 +1915,7 @@
     }
 
     function openHistory() {
+      stopTimersOnExit({ notify: true });
       const restSec = getTimerSeconds('rest');
       openModal(`
         <div class="sheet-title">
