@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-gym-v3';
+const CACHE_NAME = 'my-gym-v4';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

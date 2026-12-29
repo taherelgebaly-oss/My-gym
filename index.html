@@ -42,7 +42,13 @@
       --safe-right: env(safe-area-inset-right, 0px);
     }
 
+    :root {
+      color-scheme: dark;
+    }
+
+    :root.light,
     body.light {
+      color-scheme: light;
       --bg: #f2f2f7;
       --bg-glow: rgba(10, 132, 255, 0.07);
       --card: #ffffff;
@@ -64,19 +70,20 @@
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100%;
+      min-height: 100dvh;
       background-color: var(--bg);
-      background-image: radial-gradient(circle at 50% 0%, var(--bg-glow), transparent 46%);
       color: var(--font-color);
       overscroll-behavior-y: contain;
+      transition: background-color 0.25s ease, color 0.2s ease;
     }
 
     body {
+      background-image: radial-gradient(circle at 50% 0%, var(--bg-glow), transparent 46%);
+      background-repeat: no-repeat;
       padding-top: calc(var(--safe-top) + 10px);
-      padding-bottom: calc(var(--safe-bottom) + 42px);
+      padding-bottom: calc(48px + env(safe-area-inset-bottom));
       padding-left: calc(var(--safe-left) + 14px);
       padding-right: calc(var(--safe-right) + 14px);
-      transition: background-color 0.25s ease, color 0.2s ease;
     }
 
     button, input, textarea, select {
@@ -1101,6 +1108,7 @@
 
     function applyAppearance() {
       const isLight = state.theme === 'light';
+      document.documentElement.classList.toggle('light', isLight);
       document.body.classList.toggle('light', isLight);
       let effectiveColor = state.fontColor || '#f5f5f7';
       if (isLight && effectiveColor.toLowerCase() === '#f5f5f7') effectiveColor = '#111114';
