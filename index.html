@@ -2,57 +2,91 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="تطبيق تتبع التمارين والأوزان ومؤقتات الجلسة والراحة يعمل بالكامل بدون إنترنت" />
   <meta name="theme-color" content="#0b0b0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="My Gym" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Gym Tracker iOS</title>
+  <title>My Gym — تتبع التمارين</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/favicon.png" />
   <style>
     :root {
       --bg: #0b0b0f;
+      --bg-glow: rgba(10, 132, 255, 0.08);
       --card: #16161d;
-      --card-2: #1f1f29;
+      --card-2: #1f1f2a;
+      --card-press: #272735;
       --text: #f5f5f7;
-      --muted: #9a9aa6;
-      --border: rgba(255, 255, 255, 0.1);
-      --accent: #0a84ff;
-      --danger: #ff453a;
-      --ok: #30d158;
-      --warn: #ff9f0a;
       --font-color: #f5f5f7;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --muted: #9898a6;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, 0.16);
+      --danger: #ff453a;
+      --danger-soft: rgba(255, 69, 58, 0.14);
+      --ok: #30d158;
+      --ok-soft: rgba(48, 209, 88, 0.16);
+      --warn: #ff9f0a;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
     }
 
     body.light {
       --bg: #f2f2f7;
+      --bg-glow: rgba(10, 132, 255, 0.07);
       --card: #ffffff;
-      --card-2: #e9e9f0;
+      --card-2: #ededf3;
+      --card-press: #e2e2ea;
       --text: #111114;
-      --muted: #5e5e6a;
-      --border: rgba(0, 0, 0, 0.09);
-      --shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+      --muted: #5c5c69;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.14);
+      --shadow: 0 10px 26px rgba(17, 17, 20, 0.07);
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Arabic", "Segoe UI", Tahoma, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% 0%, var(--bg-glow), transparent 46%);
       color: var(--font-color);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Tahoma, sans-serif;
+      overscroll-behavior-y: contain;
     }
 
     body {
-      margin: 0;
-      background: var(--bg);
-      min-height: 100vh;
-      padding-bottom: 48px;
-      transition: background 0.25s ease;
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: calc(var(--safe-bottom) + 42px);
+      padding-left: calc(var(--safe-left) + 14px);
+      padding-right: calc(var(--safe-right) + 14px);
+      transition: background-color 0.25s ease, color 0.2s ease;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
     }
 
     .app {
-      max-width: 720px;
+      max-width: 680px;
       margin: 0 auto;
-      padding: 16px;
     }
 
     .topbar {
@@ -62,12 +96,13 @@
       gap: 10px;
       margin-bottom: 16px;
       position: sticky;
-      top: 0;
-      z-index: 20;
+      top: calc(var(--safe-top) + 8px);
+      z-index: 25;
       padding: 10px 12px;
-      border-radius: 20px;
-      background: color-mix(in srgb, var(--card) 85%, transparent);
-      backdrop-filter: blur(18px);
+      border-radius: 22px;
+      background: color-mix(in srgb, var(--card) 82%, transparent);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
     }
@@ -76,14 +111,46 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 18px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .screen-title {
+      margin: 0;
+      font-weight: 800;
+      font-size: 19px;
+      line-height: 1.25;
+      color: var(--font-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      flex-shrink: 0;
+      transition: background 0.3s ease;
+    }
+
+    .status-dot.ready {
+      background: var(--ok);
     }
 
     .top-actions {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -92,15 +159,44 @@
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--card-2);
+      color: var(--font-color);
       display: grid;
       place-items: center;
       cursor: pointer;
-      font-size: 18px;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.14s ease, background 0.14s ease;
+      padding: 0;
     }
 
     .icon-btn:active {
-      transform: scale(0.93);
+      transform: scale(0.92);
+      background: var(--card-press);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-btn.small {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+    }
+
+    .icon-btn.small svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .icon-btn.has-note {
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     .grid-cats {
@@ -112,106 +208,246 @@
     .cat-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 24px;
+      border-radius: var(--radius-lg);
       padding: 16px;
       box-shadow: var(--shadow);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 132px;
-      transition: transform 0.16s ease, border-color 0.16s ease;
+      min-height: 140px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      text-align: right;
     }
 
     .cat-card:active {
       transform: scale(0.97);
+      background: var(--card-2);
+    }
+
+    .cat-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .cat-title {
       font-size: 18px;
+      font-weight: 800;
+      color: var(--font-color);
+      line-height: 1.3;
+    }
+
+    .cat-count {
+      font-size: 11px;
       font-weight: 700;
-      margin-bottom: 8px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .cat-meta {
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.65;
+      line-height: 1.75;
+      font-variant-numeric: tabular-nums;
     }
 
     .add-cat-card {
       border-style: dashed;
+      border-color: var(--border-strong);
       align-items: center;
       justify-content: center;
       text-align: center;
       gap: 6px;
-      background: color-mix(in srgb, var(--card) 65%, transparent);
+      background: color-mix(in srgb, var(--card) 58%, transparent);
+      color: var(--font-color);
+    }
+
+    .add-cat-plus {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .timers-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 16px 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
 
     .timers-row {
       display: flex;
       align-items: center;
-      justify-content: space-around;
-      gap: 14px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 18px 14px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .ring-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex: 1;
     }
 
     .ring-btn {
+      position: relative;
       width: 112px;
       height: 112px;
       border-radius: 50%;
-      border: 5px solid var(--accent);
+      border: none;
       background: var(--card-2);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: inset 0 0 0 3px var(--card);
-      transition: transform 0.15s ease;
-    }
-
-    .ring-btn.rest {
-      border-color: var(--ok);
+      padding: 0;
+      transition: transform 0.14s ease;
     }
 
     .ring-btn:active {
       transform: scale(0.95);
     }
 
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 5.5;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear;
+    }
+
+    .ring-progress.rest {
+      stroke: var(--ok);
+    }
+
     .ring-time {
       font-size: 19px;
       font-weight: 800;
+      color: var(--font-color);
       font-variant-numeric: tabular-nums;
+      position: relative;
+      z-index: 1;
     }
 
     .ring-sub {
       font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
       margin-top: 2px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ring-reset {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .ring-reset:active {
+      background: var(--card-2);
+      color: var(--font-color);
     }
 
     .finish-btn {
       background: var(--ok);
-      color: #08130b;
+      color: #06140a;
       border: none;
       border-radius: 16px;
-      padding: 12px 18px;
+      padding: 13px 18px;
       font-weight: 800;
       font-size: 15px;
       cursor: pointer;
+      box-shadow: 0 6px 18px rgba(48, 209, 88, 0.28);
+      transition: transform 0.14s ease, filter 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .finish-btn:active {
+      transform: scale(0.94);
+      filter: brightness(0.94);
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .toolbar-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .step-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 12px;
+      direction: ltr;
+    }
+
+    .step-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-pill.active {
+      background: var(--accent);
+      color: #ffffff;
     }
 
     .ex-card {
@@ -232,8 +468,17 @@
     }
 
     .ex-name {
-      font-weight: 700;
+      font-weight: 800;
       font-size: 16px;
+      color: var(--font-color);
+      line-height: 1.3;
+    }
+
+    .ex-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .controls-row {
@@ -246,22 +491,32 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       background: var(--card-2);
-      font-size: 20px;
+      color: var(--font-color);
+      font-size: 21px;
       font-weight: 700;
+      line-height: 1;
+      display: grid;
+      place-items: center;
       cursor: pointer;
       flex-shrink: 0;
+      padding: 0;
+      transition: transform 0.12s ease, background 0.12s ease;
+      user-select: none;
     }
 
     .step-btn:active {
-      transform: scale(0.92);
+      transform: scale(0.9);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .circles-4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      gap: 7px;
       flex: 1;
     }
 
@@ -275,36 +530,100 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      padding: 4px;
-      transition: border-color 0.15s ease, transform 0.12s ease;
+      padding: 3px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+
+    .metric-circle:active {
+      transform: scale(0.94);
     }
 
     .metric-circle.active {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
     }
 
     .metric-val {
       font-size: 16px;
       font-weight: 800;
+      color: var(--font-color);
       font-variant-numeric: tabular-nums;
+      line-height: 1.1;
     }
 
     .metric-lbl {
-      font-size: 10px;
+      font-size: 9.5px;
+      font-weight: 600;
       color: var(--muted);
       margin-top: 2px;
+      line-height: 1.1;
+    }
+
+    .ex-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: 22px;
+      padding: 26px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 12px;
     }
 
     .primary-btn {
       width: 100%;
       border: none;
       border-radius: 18px;
-      padding: 14px;
+      padding: 14px 16px;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       background: var(--accent);
-      color: #fff;
+      color: #ffffff;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 6px 20px rgba(10, 132, 255, 0.28);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+      filter: brightness(0.95);
+    }
+
+    .primary-btn.danger {
+      background: var(--danger);
+      box-shadow: 0 6px 20px rgba(255, 69, 58, 0.28);
+    }
+
+    .primary-btn.ok {
+      background: var(--ok);
+      color: #06140a;
+      box-shadow: 0 6px 20px rgba(48, 209, 88, 0.28);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--card-2);
+      color: var(--font-color);
       cursor: pointer;
       margin-top: 8px;
     }
@@ -312,65 +631,1341 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.58);
-      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.62);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
       display: none;
       align-items: flex-end;
       justify-content: center;
       z-index: 50;
-      padding: 12px;
+      padding: 12px 12px calc(var(--safe-bottom) + 12px);
     }
 
     .modal-backdrop.open {
       display: flex;
+      animation: fadeIn 0.16s ease;
     }
 
     .sheet {
       width: 100%;
-      max-width: 680px;
-      max-height: 85vh;
+      max-width: 640px;
+      max-height: 86vh;
       overflow-y: auto;
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 26px;
-      padding: 18px;
-      box-shadow: var(--shadow);
+      padding: 18px 16px 20px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: -4px auto 12px;
     }
 
     .sheet-title {
       font-size: 17px;
       font-weight: 800;
+      color: var(--font-color);
       margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .settings-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .setting-tile {
       border: 1px solid var(--border);
       background: var(--card-2);
       border-radius: 18px;
-      padding: 14px;
+      padding: 14px 10px;
       text-align: center;
       font-weight: 700;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--font-color);
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .setting-tile:active {
+      transform: scale(0.96);
+      background: var(--card-press);
+    }
+
+    .setting-emoji {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .offline-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--ok-soft);
+      border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ok);
+      margin-top: 10px;
+    }
+
+    .offline-banner.pending {
+      background: rgba(255, 159, 10, 0.14);
+      border-color: rgba(255, 159, 10, 0.35);
+      color: var(--warn);
     }
 
     .colors-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 10px;
-      margin: 12px 0;
+      margin: 14px 0;
     }
 
     .swatch {
       width: 100%;
       aspect-ratio: 1 / 1;
-      border
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .swatch.selected {
+      border-color: var(--accent);
+      transform: scale(1.1);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .list-row-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--font-color);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .list-row-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--font-color);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn:active {
+      background: var(--card-press);
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .mini-btn.danger {
+      border-color: color-mix(in srgb, var(--danger) 48%, transparent);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-2);
+      color: var(--font-color);
+      padding: 12px 13px;
+      font-size: 15px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .log-item {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--font-color);
+    }
+
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .log-meta {
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-ex-list {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .log-ex-chip {
+      font-size: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 8px;
+      color: var(--muted);
+    }
+
+    .guide-step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .guide-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--safe-bottom) + 22px);
+      transform: translateX(-50%) translateY(20px);
+      background: color-mix(in srgb, var(--card) 94%, transparent);
+      border: 1px solid var(--border-strong);
+      color: var(--font-color);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s ease;
+      z-index: 80;
+      white-space: nowrap;
+      max-width: calc(100vw - 28px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @media (max-width: 390px) {
+      .ring-btn {
+        width: 98px;
+        height: 98px;
+      }
+      .ring-time {
+        font-size: 16px;
+      }
+      .finish-btn {
+        padding: 11px 13px;
+        font-size: 14px;
+      }
+      .circles-4 {
+        gap: 6px;
+      }
+      .metric-val {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <button class="icon-btn" id="backBtn" style="display:none" onclick="goHome()" aria-label="رجوع">
+          <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <img src="./icons/icon-192.png" alt="My Gym" class="brand-logo" id="brandLogo" />
+        <h1 class="screen-title" id="screenTitle">التمارين</h1>
+        <span class="status-dot" id="offlineDot" title="حالة العمل بدون إنترنت"></span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" title="السجل التفصيلي" aria-label="السجل التفصيلي" onclick="openHistory()">
+          <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        </button>
+        <button class="icon-btn" title="الإعدادات" aria-label="الإعدادات" onclick="openSettings()">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="viewContainer"></main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="handleBackdropClick(event)">
+    <div class="sheet" id="modalSheet" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <input type="file" id="importFileInput" accept="application/json,.json" style="display:none" onchange="handleImportFile(event)" />
+
+  <script>
+    const STORAGE_KEY = 'gym_tracker_ios_v1';
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 49;
+    const FONT_COLORS = [
+      '#f5f5f7', '#0a84ff', '#30d158', '#ff9f0a', '#ff453a', '#bf5af2',
+      '#64d2ff', '#ffd60a', '#ff375f', '#ac8e68', '#111114', '#3a3a3c'
+    ];
+    const FIELD_LABELS = {
+      weight: 'الوزن',
+      sets: 'المجموعة',
+      reps: 'التكرار',
+      plate: 'البلاطة'
+    };
+
+    const defaultState = {
+      theme: 'dark',
+      fontColor: '#f5f5f7',
+      weightStep: 2.5,
+      activeCategoryId: null,
+      categories: [
+        { id: 'chest', name: 'الصدر', lastDuration: 0, lastDate: '—', lastTime: '—', exercises: [] },
+        { id: 'back', name: 'الظهر', lastDuration: 0, lastDate: '—', lastTime: '—', exercises: [] },
+        { id: 'shoulders', name: 'الأكتاف', lastDuration: 0, lastDate: '—', lastTime: '—', exercises: [] },
+        { id: 'shoulders2', name: 'الأكتاف 2', lastDuration: 0, lastDate: '—', lastTime: '—', exercises: [] }
+      ],
+      logs: [],
+      timers: {
+        workout: { elapsed: 0, running: false, startedAt: null, sessionStartTime: null },
+        rest: { elapsed: 0, running: false, startedAt: null }
+      }
+    };
+
+    let state = loadState();
+    let offlineReady = false;
+    let deferredInstallPrompt = null;
+    let toastTimeout = null;
+    let fieldsManagerCatId = null;
+
+    function cloneDefaults() {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function normalizeTimers(t) {
+      const base = cloneDefaults().timers;
+      if (!t || typeof t !== 'object') return base;
+      return {
+        workout: {
+          elapsed: Math.max(0, Number(t.workout?.elapsed) || 0),
+          running: Boolean(t.workout?.running),
+          startedAt: t.workout?.startedAt ? Number(t.workout.startedAt) : null,
+          sessionStartTime: t.workout?.sessionStartTime || null
+        },
+        rest: {
+          elapsed: Math.max(0, Number(t.rest?.elapsed) || 0),
+          running: Boolean(t.rest?.running),
+          startedAt: t.rest?.startedAt ? Number(t.rest.startedAt) : null
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaults();
+        const parsed = JSON.parse(raw);
+        const base = cloneDefaults();
+        return {
+          ...base,
+          ...parsed,
+          weightStep: [1, 2.5, 5].includes(Number(parsed.weightStep)) ? Number(parsed.weightStep) : 2.5,
+          categories: Array.isArray(parsed.categories) ? parsed.categories : base.categories,
+          logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+          timers: normalizeTimers(parsed.timers)
+        };
+      } catch {
+        return cloneDefaults();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        showToast('تعذّر حفظ البيانات على الجهاز');
+      }
+    }
+
+    function getTimerSeconds(name) {
+      const t = state.timers[name];
+      if (!t) return 0;
+      if (t.running && t.startedAt) {
+        return Math.max(0, Math.floor(t.elapsed + (Date.now() - t.startedAt) / 1000));
+      }
+      return Math.max(0, Math.floor(t.elapsed));
+    }
+
+    function haptic(ms = 10) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch {}
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function applyAppearance() {
+      const isLight = state.theme === 'light';
+      document.body.classList.toggle('light', isLight);
+      let effectiveColor = state.fontColor || '#f5f5f7';
+      if (isLight && effectiveColor.toLowerCase() === '#f5f5f7') effectiveColor = '#111114';
+      if (!isLight && (effectiveColor.toLowerCase() === '#111114' || effectiveColor.toLowerCase() === '#3a3a3c')) {
+        effectiveColor = '#f5f5f7';
+      }
+      document.documentElement.style.setProperty('--font-color', effectiveColor);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', isLight ? '#f2f2f7' : '#0b0b0f');
+    }
+
+    function formatDuration(sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function nowDateParts() {
+      const d = new Date();
+      const date = d.toLocaleDateString('en-CA');
+      const time = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      return { date, time };
+    }
+
+    function updateTimerDisplays() {
+      const wSec = getTimerSeconds('workout');
+      const rSec = getTimerSeconds('rest');
+      const wEl = document.getElementById('workoutRingTime');
+      const rEl = document.getElementById('restRingTime');
+      const wArc = document.getElementById('workoutRingArc');
+      const rArc = document.getElementById('restRingArc');
+      const hRest = document.getElementById('historyRestTime');
+
+      if (wEl) wEl.textContent = formatDuration(wSec);
+      if (rEl) rEl.textContent = formatDuration(rSec);
+      if (hRest) hRest.textContent = formatDuration(rSec);
+
+      if (wArc) {
+        const frac = (wSec % 60) / 60;
+        wArc.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - (wSec > 0 && frac === 0 ? 1 : frac)));
+      }
+      if (rArc) {
+        const frac = (rSec % 60) / 60;
+        rArc.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - (rSec > 0 && frac === 0 ? 1 : frac)));
+      }
+    }
+
+    setInterval(() => {
+      if (state.timers.workout.running || state.timers.rest.running) {
+        updateTimerDisplays();
+      }
+    }, 500);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) updateTimerDisplays();
+    });
+
+    function getActiveCategory() {
+      return state.categories.find(c => c.id === state.activeCategoryId) || null;
+    }
+
+    function formatNum(n) {
+      const num = Number(n || 0);
+      return Number.isInteger(num) ? String(num) : String(Math.round(num * 100) / 100);
+    }
+
+    function formatExCount(n) {
+      if (n === 0) return 'لا تمارين';
+      if (n === 1) return 'تمرين واحد';
+      if (n === 2) return 'تمرينان';
+      if (n >= 3 && n <= 10) return `${n} تمارين`;
+      return `${n} تمرين`;
+    }
+
+    function render() {
+      applyAppearance();
+      const backBtn = document.getElementById('backBtn');
+      const brandLogo = document.getElementById('brandLogo');
+      const titleEl = document.getElementById('screenTitle');
+      const container = document.getElementById('viewContainer');
+      const cat = getActiveCategory();
+
+      if (!cat) {
+        if (state.activeCategoryId !== null) {
+          state.activeCategoryId = null;
+          saveState();
+        }
+        backBtn.style.display = 'none';
+        brandLogo.style.display = 'block';
+        titleEl.textContent = 'التمارين';
+        container.innerHTML = `
+          <div class="grid-cats">
+            ${state.categories.map(item => `
+              <button type="button" class="cat-card" onclick="openCategory('${escapeAttr(item.id)}')">
+                <div class="cat-top">
+                  <div class="cat-title">${escapeHtml(item.name)}</div>
+                  <span class="cat-count">${formatExCount(item.exercises.length)}</span>
+                </div>
+                <div class="cat-meta">
+                  المدة: ${formatDuration(item.lastDuration || 0)}<br/>
+                  التاريخ: ${escapeHtml(item.lastDate || '—')}<br/>
+                  الوقت: ${escapeHtml(item.lastTime || '—')}
+                </div>
+              </button>
+            `).join('')}
+            <button type="button" class="cat-card add-cat-card" onclick="openAddCategory()">
+              <div class="add-cat-plus">+</div>
+              <div style="font-size:14px;font-weight:800;">إضافة فئة</div>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      backBtn.style.display = 'grid';
+      brandLogo.style.display = 'none';
+      titleEl.textContent = cat.name;
+
+      const wSec = getTimerSeconds('workout');
+      const rSec = getTimerSeconds('rest');
+      const wFrac = (wSec % 60) / 60;
+      const rFrac = (rSec % 60) / 60;
+      const wOffset = RING_CIRCUMFERENCE * (1 - (wSec > 0 && wFrac === 0 ? 1 : wFrac));
+      const rOffset = RING_CIRCUMFERENCE * (1 - (rSec > 0 && rFrac === 0 ? 1 : rFrac));
+
+      container.innerHTML = `
+        <section class="timers-card">
+          <div class="timers-row">
+            <div class="ring-wrap">
+              <button type="button" class="ring-btn" onclick="toggleTimer('workout')" aria-label="مؤقت التمرين">
+                <svg class="ring-svg" viewBox="0 0 112 112">
+                  <circle class="ring-track" cx="56" cy="56" r="49"></circle>
+                  <circle class="ring-progress" id="workoutRingArc" cx="56" cy="56" r="49"
+                    stroke-dasharray="${RING_CIRCUMFERENCE.toFixed(2)}"
+                    stroke-dashoffset="${wOffset.toFixed(2)}"></circle>
+                </svg>
+                <span class="ring-time" id="workoutRingTime">${formatDuration(wSec)}</span>
+                <span class="ring-sub">${state.timers.workout.running ? 'إيقاف مؤقت' : 'ابدأ التمرين'}</span>
+              </button>
+              <button type="button" class="ring-reset" onclick="resetTimer('workout')">تصفير</button>
+            </div>
+
+            <button type="button" class="finish-btn" onclick="finishWorkout()">انتهاء</button>
+
+            <div class="ring-wrap">
+              <button type="button" class="ring-btn" onclick="toggleTimer('rest')" aria-label="مؤقت الراحة">
+                <svg class="ring-svg" viewBox="0 0 112 112">
+                  <circle class="ring-track" cx="56" cy="56" r="49"></circle>
+                  <circle class="ring-progress rest" id="restRingArc" cx="56" cy="56" r="49"
+                    stroke-dasharray="${RING_CIRCUMFERENCE.toFixed(2)}"
+                    stroke-dashoffset="${rOffset.toFixed(2)}"></circle>
+                </svg>
+                <span class="ring-time" id="restRingTime">${formatDuration(rSec)}</span>
+                <span class="ring-sub">${state.timers.rest.running ? 'راحة شغالة' : 'وقت الراحة'}</span>
+              </button>
+              <button type="button" class="ring-reset" onclick="resetTimer('rest')">تصفير</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="toolbar-row">
+          <span class="toolbar-hint">اضغط الدائرة مرتين لإدخال رقم</span>
+          <div class="step-pills" role="group" aria-label="مقدار زيادة الوزن">
+            ${[1, 2.5, 5].map(s => `
+              <button type="button" class="step-pill ${state.weightStep === s ? 'active' : ''}" onclick="setWeightStep(${s})">+${s}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        ${cat.exercises.length ? cat.exercises.map(ex => {
+          const active = ex.activeField || 'weight';
+          return `
+            <article class="ex-card">
+              <div class="ex-head">
+                <div class="ex-name">${escapeHtml(ex.name)}</div>
+                <div class="ex-actions">
+                  <button type="button" class="icon-btn small ${ex.note ? 'has-note' : ''}" onclick="openNoteModal('${escapeAttr(ex.id)}')" title="ملاحظات" aria-label="ملاحظات">
+                    <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="controls-row">
+                <button type="button" class="step-btn" onclick="stepExercise('${escapeAttr(ex.id)}', 1)" aria-label="زيادة">+</button>
+                <div class="circles-4">
+                  ${renderCircle(ex.id, 'weight', 'الوزن', ex.weight, active === 'weight')}
+                  ${renderCircle(ex.id, 'sets', 'المجموعة', ex.sets, active === 'sets')}
+                  ${renderCircle(ex.id, 'reps', 'التكرار', ex.reps, active === 'reps')}
+                  ${renderCircle(ex.id, 'plate', 'البلاطة', ex.plate, active === 'plate')}
+                </div>
+                <button type="button" class="step-btn" onclick="stepExercise('${escapeAttr(ex.id)}', -1)" aria-label="إنقاص">−</button>
+              </div>
+              ${ex.note ? `<div class="ex-note">📌 ${escapeHtml(ex.note)}</div>` : ''}
+            </article>
+          `;
+        }).join('') : `
+          <div class="empty-state">
+            لا توجد تمارين في فئة <strong>${escapeHtml(cat.name)}</strong> بعد.<br/>
+            اضغط الزر بالأسفل لإضافة أول تمرين.
+          </div>
+        `}
+
+        <button type="button" class="primary-btn" onclick="openAddExercise()">+ إضافة تمرين / حقل</button>
+      `;
+    }
+
+    function renderCircle(exId, field, label, value, isActive) {
+      return `
+        <button type="button" class="metric-circle ${isActive ? 'active' : ''}" onclick="handleCircleTap('${escapeAttr(exId)}', '${field}')">
+          <div class="metric-val">${formatNum(value)}</div>
+          <div class="metric-lbl">${label}</div>
+        </button>
+      `;
+    }
+
+    function goHome() {
+      haptic(8);
+      state.activeCategoryId = null;
+      saveState();
+      render();
+    }
+
+    function openCategory(id) {
+      haptic(8);
+      state.activeCategoryId = id;
+      saveState();
+      render();
+    }
+
+    function setWeightStep(step) {
+      haptic(8);
+      state.weightStep = step;
+      saveState();
+      render();
+    }
+
+    function toggleTimer(name) {
+      haptic(12);
+      const t = state.timers[name];
+      if (t.running) {
+        t.elapsed = getTimerSeconds(name);
+        t.running = false;
+        t.startedAt = null;
+      } else {
+        t.startedAt = Date.now();
+        t.running = true;
+        if (name === 'workout' && !t.sessionStartTime) {
+          t.sessionStartTime = nowDateParts().time;
+        }
+      }
+      saveState();
+      render();
+    }
+
+    function resetTimer(name) {
+      haptic(10);
+      state.timers[name] = name === 'workout'
+        ? { elapsed: 0, running: false, startedAt: null, sessionStartTime: null }
+        : { elapsed: 0, running: false, startedAt: null };
+      saveState();
+      render();
+    }
+
+    function finishWorkout() {
+      const cat = getActiveCategory();
+      if (!cat) return;
+      haptic(18);
+
+      const duration = getTimerSeconds('workout');
+      const startTime = state.timers.workout.sessionStartTime;
+      const { date, time } = nowDateParts();
+
+      cat.lastDuration = duration;
+      cat.lastDate = date;
+      cat.lastTime = time;
+
+      state.logs.unshift({
+        id: String(Date.now()),
+        categoryName: cat.name,
+        date,
+        startTime: startTime || time,
+        endTime: time,
+        workoutDuration: duration,
+        restStartedAt: time,
+        exercises: cat.exercises.map(ex => ({
+          name: ex.name,
+          weight: Number(ex.weight || 0),
+          sets: Number(ex.sets || 0),
+          reps: Number(ex.reps || 0),
+          plate: Number(ex.plate || 0)
+        }))
+      });
+
+      // Reset workout timer and start fresh rest timer
+      state.timers.workout = { elapsed: 0, running: false, startedAt: null, sessionStartTime: null };
+      state.timers.rest = { elapsed: 0, running: true, startedAt: Date.now() };
+
+      saveState();
+      render();
+      showToast('تم حفظ الجلسة وبدأ مؤقت الراحة');
+    }
+
+    function handleCircleTap(exId, field) {
+      const cat = getActiveCategory();
+      const ex = cat?.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      haptic(6);
+
+      if ((ex.activeField || 'weight') === field) {
+        openValueModal(exId, field);
+        return;
+      }
+      ex.activeField = field;
+      saveState();
+      render();
+    }
+
+    function stepExercise(exId, dir) {
+      const cat = getActiveCategory();
+      const ex = cat?.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      haptic(8);
+      const field = ex.activeField || 'weight';
+      const step = field === 'weight' ? state.weightStep : 1;
+      const next = Math.max(0, Number(ex[field] || 0) + dir * step);
+      ex[field] = Math.round(next * 100) / 100;
+      saveState();
+      render();
+    }
+
+    function openModal(html, focusId) {
+      document.getElementById('modalSheet').innerHTML = `<div class="sheet-handle"></div>${html}`;
+      document.getElementById('modalBackdrop').classList.add('open');
+      if (focusId) {
+        setTimeout(() => {
+          const el = document.getElementById(focusId);
+          if (el) { el.focus(); el.select?.(); }
+        }, 60);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    function openAddCategory() {
+      openModal(`
+        <div class="sheet-title"><span>إضافة فئة جديدة</span><button type="button" class="mini-btn" onclick="closeModal()">إغلاق</button></div>
+        <form onsubmit="event.preventDefault(); addCategory();">
+          <input id="newCatName" placeholder="اسم الفئة (مثال: الذراع أو الرجل)" maxlength="40" />
+          <button type="submit" class="primary-btn">حفظ الفئة</button>
+        </form>
+      `, 'newCatName');
+    }
+
+    function addCategory() {
+      const input = document.getElementById('newCatName');
+      const name = input?.value.trim();
+      if (!name) return;
+      state.categories.push({
+        id: 'cat_' + Date.now(),
+        name,
+        lastDuration: 0,
+        lastDate: '—',
+        lastTime: '—',
+        exercises: []
+      });
+      saveState();
+      closeModal();
+      render();
+      showToast('تمت إضافة الفئة');
+    }
+
+    function openAddExercise() {
+      openModal(`
+        <div class="sheet-title"><span>إضافة تمرين</span><button type="button" class="mini-btn" onclick="closeModal()">إغلاق</button></div>
+        <form onsubmit="event.preventDefault(); addExercise();">
+          <input id="newExName" placeholder="اسم التمرين (مثال: بنش برس مستوي)" maxlength="60" />
+          <button type="submit" class="primary-btn">إضافة التمرين</button>
+        </form>
+      `, 'newExName');
+    }
+
+    function addExercise() {
+      const name = document.getElementById('newExName')?.value.trim();
+      if (!name) return;
+      const cat = getActiveCategory();
+      if (!cat) return;
+      cat.exercises.push({
+        id: 'ex_' + Date.now(),
+        name,
+        weight: 0,
+        sets: 1,
+        reps: 10,
+        plate: 0,
+        activeField: 'weight',
+        note: ''
+      });
+      saveState();
+      closeModal();
+      render();
+      showToast('تمت إضافة التمرين');
+    }
+
+    function openValueModal(exId, field) {
+      const cat = getActiveCategory();
+      const ex = cat?.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      const label = FIELD_LABELS[field] || field;
+      openModal(`
+        <div class="sheet-title"><span>${escapeHtml(label)} — ${escapeHtml(ex.name)}</span><button type="button" class="mini-btn" onclick="closeModal()">إغلاق</button></div>
+        <form onsubmit="event.preventDefault(); saveDirectValue('${escapeAttr(exId)}', '${field}');">
+          <input id="directValInput" type="number" inputmode="decimal" step="any" min="0" value="${formatNum(ex[field])}" />
+          <button type="submit" class="primary-btn">حفظ القيمة</button>
+        </form>
+      `, 'directValInput');
+    }
+
+    function saveDirectValue(exId, field) {
+      const cat = getActiveCategory();
+      const ex = cat?.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      const val = parseFloat(document.getElementById('directValInput')?.value);
+      if (Number.isNaN(val) || val < 0) return;
+      ex[field] = Math.round(val * 100) / 100;
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function openNoteModal(exId) {
+      const cat = getActiveCategory();
+      const ex = cat?.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      openModal(`
+        <div class="sheet-title"><span>ملاحظات: ${escapeHtml(ex.name)}</span><button type="button" class="mini-btn" onclick="closeModal()">إغلاق</button></div>
+        <textarea id="exNoteInput" rows="4" placeholder="اكتب ملاحظتك هنا (مثال: الكرسي على درجة 4)...">${escapeHtml(ex.note || '')}</textarea>
+        <button type="button" class="primary-btn" onclick="saveNote('${escapeAttr(exId)}')">حفظ الملاحظة</button>
+      `, 'exNoteInput');
+    }
+
+    function saveNote(exId) {
+      const cat = getActiveCategory();
+      const ex = cat?.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      ex.note = document.getElementById('exNoteInput')?.value.trim() || '';
+      saveState();
+      closeModal();
+      render();
+      showToast('تم حفظ الملاحظة');
+    }
+
+    function openSettings() {
+      const offlineHtml = offlineReady
+        ? `<div class="offline-banner"><span>✓ التطبيق محفوظ ويعمل بالكامل بدون إنترنت</span><span>أوفلاين</span></div>`
+        : `<div class="offline-banner pending"><span>⏳ جاري تجهيز ملفات العمل بدون إنترنت...</span><span>تحديث</span></div>`;
+
+      openModal(`
+        <div class="sheet-title"><span>الإعدادات</span><button type="button" class="mini-btn" onclick="closeModal()">إغلاق</button></div>
+        <div class="settings-grid">
+          <button type="button" class="setting-tile" onclick="openFieldsManager()">
+            <span class="setting-emoji">↕️</span>
+            <span>ترتيب وتعديل وحذف الحقول</span>
+          </button>
+          <button type="button" class="setting-tile" onclick="openColorsManager()">
+            <span class="setting-emoji">🎨</span>
+            <span>ألوان الخط (12 لون)</span>
+          </button>
+          <button type="button" class="setting-tile" onclick="openCategoriesManager()">
+            <span class="setting-emoji">🗂️</span>
+            <span>تعديل وتحريك وحذف الفئات</span>
+          </button>
+          <button type="button" class="setting-tile" onclick="toggleTheme()">
+            <span class="setting-emoji">${state.theme === 'dark' ? '☀️' : '🌙'}</span>
+            <span>${state.theme === 'dark' ? 'الوضع النهاري' : 'الوضع المظلم'}</span>
+          </button>
+          <button type="button" class="setting-tile" onclick="openBackupManager()">
+            <span class="setting-emoji">💾</span>
+            <span>نسخ احتياطي واستعادة</span>
+          </button>
+          <button type="button" class="setting-tile" onclick="openInstallGuide()">
+            <span class="setting-emoji">📲</span>
+            <span>تثبيت بدون إنترنت</span>
+          </button>
+        </div>
+        ${offlineHtml}
+      `);
+    }
+
+    function toggleTheme() {
+      haptic(10);
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyAppearance();
+      render();
+      openSettings();
+    }
+
+    function openColorsManager() {
+      openModal(`
+        <div class="sheet-title"><span>اختيار لون الخط (12 لون)</span><button type="button" class="mini-btn" onclick="openSettings()">رجوع</button></div>
+        <div class="colors-grid">
+          ${FONT_COLORS.map(c => `
+            <button type="button" class="swatch ${state.fontColor === c ? 'selected' : ''}" style="background:${c}" onclick="setFontColor('${c}')" aria-label="لون ${c}"></button>
+          `).join('')}
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.6;">
+          يتم ضبط التباين تلقائياً بين الوضع المظلم والنهاري لضمان وضوح النص دائماً.
+        </p>
+      `);
+    }
+
+    function setFontColor(color) {
+      haptic(8);
+      state.fontColor = color;
+      saveState();
+      applyAppearance();
+      openColorsManager();
+    }
+
+    function openCategoriesManager() {
+      openModal(`
+        <div class="sheet-title"><span>إدارة الفئات</span><button type="button" class="mini-btn" onclick="openSettings()">رجوع</button></div>
+        ${state.categories.map((cat, idx) => `
+          <div class="list-row">
+            <span class="list-row-title">${escapeHtml(cat.name)}</span>
+            <div class="list-row-actions">
+              <button type="button" class="mini-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveCategory(${idx}, -1)">↑</button>
+              <button type="button" class="mini-btn" ${idx === state.categories.length - 1 ? 'disabled' : ''} onclick="moveCategory(${idx}, 1)">↓</button>
+              <button type="button" class="mini-btn" onclick="openRenameCategory('${escapeAttr(cat.id)}')">تعديل</button>
+              <button type="button" class="mini-btn danger" onclick="openDeleteCategoryConfirm('${escapeAttr(cat.id)}')">حذف</button>
+            </div>
+          </div>
+        `).join('') || '<p style="color:var(--muted)">لا توجد فئات.</p>'}
+      `);
+    }
+
+    function moveCategory(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.categories.length) return;
+      [state.categories[idx], state.categories[target]] = [state.categories[target], state.categories[idx]];
+      saveState();
+      openCategoriesManager();
+      render();
+    }
+
+    function openRenameCategory(id) {
+      const cat = state.categories.find(c => c.id === id);
+      if (!cat) return;
+      openModal(`
+        <div class="sheet-title"><span>تعديل اسم الفئة</span><button type="button" class="mini-btn" onclick="openCategoriesManager()">رجوع</button></div>
+        <form onsubmit="event.preventDefault(); saveRenameCategory('${escapeAttr(id)}');">
+          <input id="renameCatInput" value="${escapeHtml(cat.name)}" maxlength="40" />
+          <button type="submit" class="primary-btn">حفظ الاسم</button>
+        </form>
+      `, 'renameCatInput');
+    }
+
+    function saveRenameCategory(id) {
+      const cat = state.categories.find(c => c.id === id);
+      const next = document.getElementById('renameCatInput')?.value.trim();
+      if (!cat || !next) return;
+      cat.name = next;
+      saveState();
+      render();
+      openCategoriesManager();
+    }
+
+    function openDeleteCategoryConfirm(id) {
+      const cat = state.categories.find(c => c.id === id);
+      if (!cat) return;
+      openModal(`
+        <div class="sheet-title"><span>حذف الفئة</span><button type="button" class="mini-btn" onclick="openCategoriesManager()">رجوع</button></div>
+        <p style="font-size:14px;line-height:1.7;margin:0 0 12px;">
+          هل أنت متأكد من حذف فئة <strong>${escapeHtml(cat.name)}</strong> وجميع تمارينها (${cat.exercises.length})؟
+        </p>
+        <button type="button" class="primary-btn danger" onclick="deleteCategory('${escapeAttr(id)}')">تأكيد الحذف</button>
+        <button type="button" class="secondary-btn" onclick="openCategoriesManager()">إلغاء</button>
+      `);
+    }
+
+    function deleteCategory(id) {
+      state.categories = state.categories.filter(c => c.id !== id);
+      if (state.activeCategoryId === id) state.activeCategoryId = null;
+      saveState();
+      render();
+      openCategoriesManager();
+      showToast('تم حذف الفئة');
+    }
+
+    function openFieldsManager(catId) {
+      fieldsManagerCatId = catId || state.activeCategoryId || state.categories[0]?.id || null;
+      const cat = state.categories.find(c => c.id === fieldsManagerCatId);
+      if (!cat) {
+        openModal(`<div class="sheet-title"><span>إدارة الحقول</span><button type="button" class="mini-btn" onclick="openSettings()">رجوع</button></div><p style="color:var(--muted)">أضف فئة أولاً لإدارة تمارينها.</p>`);
+        return;
+      }
+      openModal(`
+        <div class="sheet-title"><span>حقول: ${escapeHtml(cat.name)}</span><button type="button" class="mini-btn" onclick="openSettings()">رجوع</button></div>
+        <select onchange="openFieldsManager(this.value)" aria-label="اختر الفئة">
+          ${state.categories.map(c => `<option value="${escapeAttr(c.id)}" ${c.id === cat.id ? 'selected' : ''}>${escapeHtml(c.name)} (${c.exercises.length})</option>`).join('')}
+        </select>
+        ${cat.exercises.map((ex, idx) => `
+          <div class="list-row">
+            <span class="list-row-title">${escapeHtml(ex.name)}</span>
+            <div class="list-row-actions">
+              <button type="button" class="mini-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveExercise('${escapeAttr(cat.id)}', ${idx}, -1)">↑</button>
+              <button type="button" class="mini-btn" ${idx === cat.exercises.length - 1 ? 'disabled' : ''} onclick="moveExercise('${escapeAttr(cat.id)}', ${idx}, 1)">↓</button>
+              <button type="button" class="mini-btn" onclick="openRenameExercise('${escapeAttr(cat.id)}', '${escapeAttr(ex.id)}')">تعديل</button>
+              <button type="button" class="mini-btn danger" onclick="deleteExercise('${escapeAttr(cat.id)}', '${escapeAttr(ex.id)}')">حذف</button>
+            </div>
+          </div>
+        `).join('') || '<p style="color:var(--muted);font-size:13px;">لا توجد تمارين في هذه الفئة.</p>'}
+      `);
+    }
+
+    function moveExercise(catId, idx, dir) {
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat) return;
+      const target = idx + dir;
+      if (target < 0 || target >= cat.exercises.length) return;
+      [cat.exercises[idx], cat.exercises[target]] = [cat.exercises[target], cat.exercises[idx]];
+      saveState();
+      openFieldsManager(catId);
+      render();
+    }
+
+    function openRenameExercise(catId, exId) {
+      const cat = state.categories.find(c => c.id === catId);
+      const ex = cat?.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      openModal(`
+        <div class="sheet-title"><span>تعديل اسم التمرين</span><button type="button" class="mini-btn" onclick="openFieldsManager('${escapeAttr(catId)}')">رجوع</button></div>
+        <form onsubmit="event.preventDefault(); saveRenameExercise('${escapeAttr(catId)}', '${escapeAttr(exId)}');">
+          <input id="renameExInput" value="${escapeHtml(ex.name)}" maxlength="60" />
+          <button type="submit" class="primary-btn">حفظ الاسم</button>
+        </form>
+      `, 'renameExInput');
+    }
+
+    function saveRenameExercise(catId, exId) {
+      const cat = state.categories.find(c => c.id === catId);
+      const ex = cat?.exercises.find(e => e.id === exId);
+      const next = document.getElementById('renameExInput')?.value.trim();
+      if (!ex || !next) return;
+      ex.name = next;
+      saveState();
+      render();
+      openFieldsManager(catId);
+    }
+
+    function deleteExercise(catId, exId) {
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat) return;
+      cat.exercises = cat.exercises.filter(e => e.id !== exId);
+      saveState();
+      openFieldsManager(catId);
+      render();
+      showToast('تم حذف التمرين');
+    }
+
+    function openBackupManager() {
+      openModal(`
+        <div class="sheet-title"><span>نسخ احتياطي واستعادة</span><button type="button" class="mini-btn" onclick="openSettings()">رجوع</button></div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 12px;">
+          بياناتك محفوظة محلياً على جهازك وتعمل بدون إنترنت. يمكنك تصدير نسخة احتياطية كملف JSON واستعادتها في أي وقت.
+        </p>
+        <button type="button" class="primary-btn" onclick="exportBackup()">تصدير نسخة احتياطية (JSON)</button>
+        <button type="button" class="secondary-btn" onclick="document.getElementById('importFileInput').click()">استيراد نسخة احتياطية</button>
+      `);
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-gym-backup-${new Date().toLocaleDateString('en-CA')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('تم تصدير النسخة الاحتياطية');
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.categories)) throw new Error('invalid');
+          const base = cloneDefaults();
+          state = {
+            ...base,
+            ...parsed,
+            categories: parsed.categories,
+            logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+            timers: normalizeTimers(parsed.timers)
+          };
+          saveState();
+          render();
+          closeModal();
+          showToast('تمت استعادة البيانات بنجاح');
+        } catch {
+          showToast('الملف غير صالح');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openInstallGuide() {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      openModal(`
+        <div class="sheet-title"><span>تثبيت التطبيق بدون إنترنت</span><button type="button" class="mini-btn" onclick="openSettings()">رجوع</button></div>
+        ${isStandalone ? `
+          <div class="offline-banner" style="margin-top:0;margin-bottom:12px;">
+            <span>✓ التطبيق يعمل الآن كتطبيق مستقل (Standalone)</span>
+          </div>
+        ` : ''}
+        ${deferredInstallPrompt ? `
+          <button type="button" class="primary-btn ok" style="margin-bottom:12px;" onclick="triggerInstallPrompt()">تثبيت التطبيق الآن على الهاتف</button>
+        ` : ''}
+        <div style="font-size:13px;font-weight:800;margin-bottom:8px;">على الآيفون (Safari):</div>
+        <div class="guide-step"><span class="guide-num">1</span><span>افتح الرابط في متصفح <strong>Safari</strong>.</span></div>
+        <div class="guide-step"><span class="guide-num">2</span><span>اضغط زر <strong>المشاركة (Share)</strong> أسفل الشاشة.</span></div>
+        <div class="guide-step"><span class="guide-num">3</span><span>اختر <strong>إضافة إلى الشاشة الرئيسية</strong> ثم اضغط <strong>إضافة</strong>.</span></div>
+        <div style="font-size:13px;font-weight:800;margin:14px 0 8px;">على الأندرويد (Chrome):</div>
+        <div class="guide-step"><span class="guide-num">1</span><span>اضغط القائمة (<strong>⋮</strong>) أعلى المتصفح.</span></div>
+        <div class="guide-step"><span class="guide-num">2</span><span>اختر <strong>تثبيت التطبيق (Install app)</strong> أو إضافة إلى الشاشة الرئيسية.</span></div>
+        ${isIOS ? '' : ''}
+        <div class="offline-banner ${offlineReady ? '' : 'pending'}">
+          <span>${offlineReady ? '✓ ملفات التطبيق محفوظة للعمل بدون إنترنت' : '⏳ افتح الصفحة مرة واحدة بالإنترنت ليتم الحفظ'}</span>
+        </div>
+      `);
+    }
+
+    async function triggerInstallPrompt() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice?.outcome === 'accepted') {
+        showToast('تم بدء تثبيت التطبيق');
+        closeModal();
+      }
+    }
+
+    function openHistory() {
+      const restSec = getTimerSeconds('rest');
+      openModal(`
+        <div class="sheet-title">
+          <span>السجل التفصيلي (${state.logs.length})</span>
+          <div style="display:flex;gap:6px;">
+            ${state.logs.length ? `<button type="button" class="mini-btn danger" onclick="openClearHistoryConfirm()">مسح</button>` : ''}
+            <button type="button" class="mini-btn" onclick="closeModal()">إغلاق</button>
+          </div>
+        </div>
+        <div class="log-item" style="border-color:color-mix(in srgb, var(--ok) 40%, transparent);">
+          <strong>عداد الراحة الحالي:</strong> <span id="historyRestTime" style="font-variant-numeric:tabular-nums;">${formatDuration(restSec)}</span>
+        </div>
+        ${state.logs.map(log => `
+          <div class="log-item">
+            <div class="log-head">
+              <strong>${escapeHtml(log.categoryName)}</strong>
+              <button type="button" class="mini-btn danger" style="padding:3px 8px;font-size:11px;" onclick="deleteLog('${escapeAttr(log.id)}')">حذف</button>
+            </div>
+            <div class="log-meta">
+              التاريخ: ${escapeHtml(log.date)} • المدة: ${formatDuration(log.workoutDuration)}<br/>
+              الوقت: من ${escapeHtml(log.startTime)} إلى ${escapeHtml(log.endTime)} • بدء الراحة: ${escapeHtml(log.restStartedAt)}
+            </div>
+            ${Array.isArray(log.exercises) && log.exercises.length ? `
+              <div class="log-ex-list">
+                ${log.exercises.map(ex => `
+                  <span class="log-ex-chip">${escapeHtml(ex.name)}: ${formatNum(ex.weight)}كجم × ${formatNum(ex.sets)}×${formatNum(ex.reps)}${ex.plate ? ` (بلاطة ${formatNum(ex.plate)})` : ''}</span>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `).join('') || '<p style="color:var(--muted);font-size:13px;">لا توجد جلسات محفوظة بعد.</p>'}
+      `);
+    }
+
+    function deleteLog(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      saveState();
+      openHistory();
+    }
+
+    function openClearHistoryConfirm() {
+      openModal(`
+        <div class="sheet-title"><span>مسح السجل</span><button type="button" class="mini-btn" onclick="openHistory()">رجوع</button></div>
+        <p style="font-size:14px;line-height:1.7;margin:0 0 12px;">هل أنت متأكد من مسح جميع الجلسات المحفوظة في السجل؟</p>
+        <button type="button" class="primary-btn danger" onclick="clearHistory()">تأكيد مسح السجل</button>
+        <button type="button" class="secondary-btn" onclick="openHistory()">إلغاء</button>
+      `);
+    }
+
+    function clearHistory() {
+      state.logs = [];
+      saveState();
+      openHistory();
+      showToast('تم مسح السجل');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/['"\\]/g, '');
+    }
+
+    function markOfflineReady(notify = false) {
+      offlineReady = true;
+      const dot = document.getElementById('offlineDot');
+      if (dot) {
+        dot.classList.add('ready');
+        dot.title = 'التطبيق جاهز للعمل بدون إنترنت';
+      }
+      if (notify) showToast('التطبيق جاهز للعمل بدون إنترنت ✓');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          const hadController = Boolean(navigator.serviceWorker.controller);
+          const reg = await navigator.serviceWorker.register('./sw.js');
+          if (navigator.serviceWorker.controller) {
+            markOfflineReady(false);
+          }
+          await navigator.serviceWorker.ready;
+          markOfflineReady(!hadController);
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                newWorker.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
+        } catch {
+          // Service worker registration unavailable
+        }
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
